@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MedBot MVP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4a6fa5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .language-selector {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .language-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background:black;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 150px;
+        }
+        
+        .language-dropdown.show {
+            display: block;
+        }
+        
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .language-option:hover {
+            background: #f5f5f5;
+        }
+        
+        .language-option:last-child {
+            border-bottom: none;
+        }
+        
+        #chat {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin: 10px 0;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-message {
+            background: #007bff;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+        
+        button {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .language-indicator {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="language-selector">
+                <button class="language-btn" onclick="toggleLanguageDropdown()">
+                    🌍 <span id="currentLanguage">English</span> ▼
+                </button>
+                <div class="language-dropdown" id="languageDropdown">
+                    <!-- Languages will be populated by JavaScript -->
+                </div>
+            </div>
+            <h1 id="appTitle">🤖 MedBot MVP</h1>
+            <p id="appSubtitle">Describe your symptoms</p>
+        </div>
+        
+        <div class="disclaimer" id="disclaimer">
+            ⚠️ For informational purposes only. Consult a doctor for medical advice.
+        </div>
+        
+        <div id="chat">
+            <div class="message bot-message" id="greetingMessage">
+                Hello! I'm MedBot. Describe your symptoms and I'll provide general information.
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="e.g., headache, fever, cough..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendButton">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat');
+        const userInput = document.getElementById('userInput');
+        let currentLanguage = 'en';
+        let translations = {};
+
+        // Initialize the application
+        async function initApp() {
+            await loadLanguages();
+            updateUI();
+        }
+
+        // Load available languages
+        async function loadLanguages() {
+            try {
+                const response = await fetch('/languages');
+                const languages = await response.json();
+                populateLanguageDropdown(languages);
+            } catch (error) {
+                console.error('Error loading languages:', error);
+            }
+        }
+
+        // Populate language dropdown
+        function populateLanguageDropdown(languages) {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.innerHTML = '';
+            
+            languages.forEach(lang => {
+                const option = document.createElement('div');
+                option.className = 'language-option';
+                option.innerHTML = `${lang.flag} ${lang.name}`;
+                option.onclick = () => changeLanguage(lang.code, lang.name);
+                dropdown.appendChild(option);
+            });
+        }
+
+        // Toggle language dropdown
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Change language
+        async function changeLanguage(langCode, langName) {
+            currentLanguage = langCode;
+            document.getElementById('currentLanguage').textContent = langName;
+            document.getElementById('languageDropdown').classList.remove('show');
+            
+            // Update UI with new language
+            updateUI();
+            
+            // Clear chat and show new greeting
+            chat.innerHTML = '';
+            addMessage(translations[langCode]?.greeting || translations.en.greeting, false);
+        }
+
+        // Update UI elements with current language
+        function updateUI() {
+            const langData = translations[currentLanguage] || translations.en;
+            
+            document.getElementById('appTitle').textContent = langData.title;
+            document.getElementById('appSubtitle').textContent = langData.subtitle;
+            document.getElementById('disclaimer').textContent = langData.disclaimer;
+            document.getElementById('userInput').placeholder = langData.placeholder;
+            document.getElementById('sendButton').textContent = langData.send;
+        }
+
+        // Load translations (in a real app, this would be from the server)
+        function loadTranslations() {
+            translations = {
+                'en': {
+                    'greeting': "Hello! I'm MedBot. Describe your symptoms and I'll provide general information.",
+                    'unknown': "I understand you have health concerns. Could you describe your symptoms in more detail?",
+                    'error': "Sorry, I encountered an error. Please try again.",
+                    'placeholder': "e.g., headache, fever, cough...",
+                    'send': "Send",
+                    'disclaimer': "⚠️ For informational purposes only. Consult a doctor for medical advice.",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "Describe your symptoms",
+                    'select_language': "Select Language"
+                },
+                'es': {
+                    'greeting': "¡Hola! Soy MedBot. Describe tus síntomas y te daré información general.",
+                    'unknown': "Entiendo que tienes preocupaciones de salud. ¿Podrías describir tus síntomas con más detalle?",
+                    'error': "Lo siento, encontré un error. Por favor, inténtalo de nuevo.",
+                    'placeholder': "ej., dolor de cabeza, fiebre, tos...",
+                    'send': "Enviar",
+                    'disclaimer': "⚠️ Solo para fines informativos. Consulte a un médico para obtener asesoramiento médico.",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "Describe tus síntomas",
+                    'select_language': "Seleccionar Idioma"
+                },
+                'fr': {
+                    'greeting': "Bonjour ! Je suis MedBot. Décrivez vos symptômes et je vous fournirai des informations générales.",
+                    'unknown': "Je comprends que vous avez des préoccupations de santé. Pourriez-vous décrire vos symptômes plus en détail ?",
+                    'error': "Désolé, j'ai rencontré une erreur. Veuillez réessayer.",
+                    'placeholder': "ex., mal de tête, fièvre, toux...",
+                    'send': "Envoyer",
+                    'disclaimer': "⚠️ À titre informatif uniquement. Consultez un médecin pour des conseils médicaux.",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "Décrivez vos symptômes",
+                    'select_language': "Choisir la langue"
+                },
+                'de': {
+                    'greeting': "Hallo! Ich bin MedBot. Beschreiben Sie Ihre Symptome und ich werde allgemeine Informationen bereitstellen.",
+                    'unknown': "Ich verstehe, dass Sie gesundheitliche Bedenken haben. Könnten Sie Ihre Symptome genauer beschreiben?",
+                    'error': "Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+                    'placeholder': "z.B., Kopfschmerzen, Fieber, Husten...",
+                    'send': "Senden",
+                    'disclaimer': "⚠️ Nur zu Informationszwecken. Konsultieren Sie einen Arzt für medizinische Beratung.",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "Beschreiben Sie Ihre Symptome",
+                    'select_language': "Sprache auswählen"
+                },
+                'zh': {
+                    'greeting': "你好！我是MedBot。描述您的症状，我会提供一般信息。",
+                    'unknown': "我理解您有健康方面的担忧。您能更详细地描述您的症状吗？",
+                    'error': "抱歉，我遇到了错误。请再试一次。",
+                    'placeholder': "例如：头痛、发烧、咳嗽...",
+                    'send': "发送",
+                    'disclaimer': "⚠️ 仅供参考。请咨询医生获取医疗建议。",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "描述您的症状",
+                    'select_language': "选择语言"
+                },
+                'hi': {
+                    'greeting': "नमस्ते! मैं MedBot हूं। अपने लक्षणों का वर्णन करें और मैं सामान्य जानकारी प्रदान करूंगा।",
+                    'unknown': "मैं समझता हूं कि आपको स्वास्थ्य संबंधी चिंताएं हैं। क्या आप अपने लक्षणों को और अधिक विस्तार से वर्णन कर सकते हैं?",
+                    'error': "क्षमा करें, मुझे एक त्रुटि का सामना करना पड़ा। कृपया पुनः प्रयास करें।",
+                    'placeholder': "जैसे, सिरदर्द, बुखार, खांसी...",
+                    'send': "भेजें",
+                    'disclaimer': "⚠️ केवल सूचनात्मक उद्देश्यों के लिए। चिकित्सकीय सलाह के लिए डॉक्टर से सलाह लें।",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "अपने लक्षणों का वर्णन करें",
+                    'select_language': "भाषा चुनें"
+                },
+                'ar': {
+                    'greeting': "مرحبًا! أنا MedBot. صف أعراضك وسأقدم معلومات عامة.",
+                    'unknown': "أفهم أن لديك مخاوف صحية. هل يمكنك وصف أعراضك بمزيد من التفصيل؟",
+                    'error': "عذرًا، واجهت خطأ. يرجى المحاولة مرة أخرى.",
+                    'placeholder': "مثلاً، صداع، حمى، سعال...",
+                    'send': "إرسال",
+                    'disclaimer': "⚠️ للأغراض الإعلامية فقط. استشر طبيبًا للحصول على المشورة الطبية.",
+                    'title': "🤖 MedBot MVP",
+                    'subtitle': "صف أعراضك",
+                    'select_language': "اختر اللغة"
+                }
+            };
+        }
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'message user-message' : 'message bot-message';
+            messageDiv.textContent = text;
+            chat.appendChild(messageDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            userInput.value = '';
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        language: currentLanguage 
+                    })
+                });
+                
+                const data = await response.json();
+                addMessage(data.response);
+                
+            } catch (error) {
+                const errorMsg = translations[currentLanguage]?.error || translations.en.error;
+                addMessage(errorMsg);
+                console.error('Error:', error);
+            }
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('languageDropdown');
+            const button = document.querySelector('.language-btn');
+            if (!button.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+        
+        // Initialize the app
+        loadTranslations();
+        initApp();
+        userInput.focus();
+    </script>
+</body>
+</html>
