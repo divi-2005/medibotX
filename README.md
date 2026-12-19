@@ -1,412 +1,115 @@
-# Medical Chatbot Project Documentation
+# MEDIBOT – Medical Chatbot with ML Explanations
 
+A machine learning-based medical chatbot that analyses user-reported symptoms and provides condition predictions with confidence scores through an interactive web application.
 ## Project Overview
 
-**Project Name**: Medical Chatbot with ML Explanations  
-**Project Type**: Mobile-first Multilingual Medical Assistant  
-**Tech Stack**: Python, Flask, Custom Neural Networks, JavaScript  
+**Project Name:** CHECK MEDI  
+**Project Type:** AI/ML-Based Medical Chatbot  
+**Technologies:** Python, Flask, NumPy, HTML, CSS, JavaScript
 
+CHECK MEDI is a web-based medical chatbot developed to provide symptom-based information using a custom neural network model. It combines machine learning, a Flask backend and an interactive frontend to process user inputs and display prediction results.
 
----
+## Key Features
 
-## Executive Summary
-
-A comprehensive medical chatbot system that provides symptom analysis using custom machine learning models with built-in explainability features. Designed as a mobile-first application with multilingual support capabilities.
-
----
+- **Symptom Analysis:** Processes user-entered symptoms to generate condition predictions.
+- **Machine Learning:** Uses a custom neural network with Bag-of-Words feature extraction.
+- **Confidence Scoring:** Displays a confidence score alongside predictions.
+- **Interactive Chat Interface:** Provides a user-friendly interface for symptom-based interaction.
+- **Safety-Focused Responses:** Designed for educational and informational purposes.
 
 ## Technical Architecture
 
-### System Components
+1. **Frontend:** HTML, CSS and JavaScript for the chatbot interface.
+2. **Backend:** Python Flask for application handling and chatbot communication.
+3. **Machine Learning:** NumPy-based neural network and Bag-of-Words processing.
+4. **Model Storage:** Serialized trained model using Joblib.
 
-#### 1. Data Layer
-- **medical_data.json**: Raw training dataset
-- **medical_chatbot_data.json**: Processed training data
-- **medical_model.joblib**: Serialized trained model
+## Technology Stack
 
-#### 2. Machine Learning Layer
-- **Custom Neural Network**: Built from scratch using NumPy
-- **Feature Engineering**: Bag-of-words with medical terminology
-- **Training Pipeline**: End-to-end model training and validation
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Machine Learning | NumPy, Neural Networks |
+| Feature Extraction | Bag-of-Words |
+| Model Storage | Joblib |
+| Frontend | HTML, CSS, JavaScript |
 
-#### 3. Application Layer
-- **Flask Backend**: RESTful API server
-- **Medical Bot Engine**: Inference and prediction logic
-- **Web Interface**: Mobile-responsive frontend
+## Project Structure
 
-#### 4. Explanation Layer
-- **SHAP-inspired Explanations**: Model decision transparency
-- **Confidence Scoring**: Prediction reliability indicators
-- **Symptom Matching**: Clear symptom-condition correlations
-
----
-
-## Implementation Timeline
-
-### Phase 1: Foundation & Setup 
-**Objectives**:
-- Project environment setup
-- Dependency installation
-- Basic project structure
-
-**Deliverables**:
-- Virtual environment configuration
-- requirements.txt with all dependencies
-- Project directory structure
-
-**Files Created**:
-- `requirements.txt`
-- Project folder structure
-
-### Phase 2: Data Preparation 
-**Objectives**:
-- Dataset acquisition and preprocessing
-- Medical data structuring
-- Training data preparation
-
-**Deliverables**:
-- Clean, structured medical dataset
-- Symptom-condition mappings
-- Training-ready data format
-
-**Files Created**:
-- `medical_data.json`
-- `medical_chatbot_data.json`
-
-### Phase 3: ML Model Development 
-**Objectives**:
-- Custom neural network implementation
-- Model training and validation
-- Performance optimization
-
-**Deliverables**:
-- Trained medical classification model
-- Model serialization
-- Training metrics and validation
-
-**Files Created**:
-- `ml_model.py` (Custom neural network)
-- `train_medical_model.py` (Training script)
-- `medical_model.joblib` (Trained model)
-
-### Phase 4: Backend API 
-**Objectives**:
-- Flask REST API development
-- Chatbot inference engine
-- API endpoint design
-
-**Deliverables**:
-- Functional backend API
-- Chat endpoint implementation
-- Error handling and validation
-
-**Files Created**:
-- `app.py` (Flask application)
-- `medical_bot.py` (Chatbot engine)
-
-### Phase 5: Frontend Development 
-**Objectives**:
-- Mobile-responsive interface
-- Real-time chat functionality
-- Explanation display system
-
-**Deliverables**:
-- Mobile-first web interface
-- Interactive chat experience
-- Model explanation visualization
-
-**Files Created**:
-- `index.html` (Web interface)
-
-### Phase 6: Testing & Deployment 
-**Objectives**:
-- System integration testing
-- Performance validation
-- Deployment preparation
-
-**Deliverables**:
-- Fully functional medical chatbot
-- Testing documentation
-- Deployment instructions
-
-**Files Created**:
-- `test_api.py`
-- `test_model.py`
-
----
-
-## File Specifications
-
-### Core Application Files
-
-#### 1. `app.py` - Flask Backend
-```python
-# Purpose: Main application server
-# Features:
-# - RESTful API endpoints
-# - CORS configuration
-# - Error handling
-# - Static file serving
-# Endpoints:
-# - GET / : Web interface
-# - POST /chat : Chat processing
-# - GET /health : System status
-# - GET /symptoms : Available symptoms
+```text
+medibotX/
+│
+├── app.py
+├── medical_bot.py
+├── medical_model.joblib
+├── index.html
+├── requirements.txt
+└── README.md
 ```
 
-#### 2. `medical_bot.py` - Chatbot Engine
-```python
-# Purpose: Medical inference and prediction
-# Features:
-# - Model loading and management
-# - Text preprocessing
-# - Symptom analysis
-# - Confidence scoring
-# - Explanation generation
-```
+## Installation and Setup
 
-#### 3. `ml_model.py` - Custom Neural Network
-```python
-# Purpose: Machine learning model implementation
-# Architecture:
-# - Input Layer: Vocabulary size features
-# - Hidden Layer: 64 neurons with ReLU
-# - Output Layer: Softmax classification
-# Training:
-# - Custom gradient descent
-# - Cross-entropy loss
-# - Xavier weight initialization
-```
+1. Clone the repository:
 
-#### 4. `train_medical_model.py` - Training Pipeline
-```python
-# Purpose: End-to-end model training
-# Process:
-# 1. Data loading and preprocessing
-# 2. Feature engineering
-# 3. Model initialization
-# 4. Training loop
-# 5. Model evaluation
-# 6. Model serialization
-```
-
-#### 5. `index.html` - Web Interface
-```html
-<!-- Purpose: Mobile-first user interface -->
-<!-- Features:
-- Responsive design
-- Real-time chat
-- Message history
-- Loading states
-- Error handling
--->
-```
-
----
-
-## Dataset Specifications
-
-### Data Structure
-```json
-{
-    "intents": [
-        {
-            "tag": "condition_name",
-            "patterns": ["symptom descriptions..."],
-            "responses": ["medical advice..."],
-            "symptoms": ["symptom_keywords"],
-            "risk_factors": ["risk_indicators"]
-        }
-    ]
-}
-```
-
-### Medical Conditions Covered
-1. **Headache & Migraine**
-2. **Fever & Infections**
-3. **Respiratory Issues** (Cough, Cold)
-4. **Gastrointestinal Problems**
-5. **Skin Conditions**
-6. **Musculoskeletal Issues**
-
----
-
-## Model Specifications
-
-### Neural Network Architecture
-- **Input Size**: 500 features (vocabulary-based)
-- **Hidden Layer**: 64 neurons
-- **Output Size**: Number of medical conditions
-- **Activation**: ReLU (hidden), Softmax (output)
-- **Loss Function**: Categorical Cross-Entropy
-
-### Training Parameters
-- **Epochs**: 1000
-- **Learning Rate**: 0.1
-- **Batch Size**: Full dataset
-- **Initialization**: Xavier/Glorot
-
-### Performance Metrics
-- **Target Accuracy**: >90%
-- **Inference Time**: <100ms
-- **Memory Usage**: <100MB
-
----
-
-## API Documentation
-
-### Chat Endpoint
-**POST** `/chat`
-
-**Request**:
-```json
-{
-    "message": "user symptom description"
-}
-```
-
-**Response**:
-```json
-{
-    "condition": "detected_condition",
-    "response": "medical advice",
-    "confidence": 0.85,
-    "explanation": "explanation text",
-    "symptoms": ["matched_symptoms"]
-}
-```
-
-### Health Check
-**GET** `/health`
-
-**Response**:
-```json
-{
-    "status": "healthy",
-    "timestamp": "2024-01-01T00:00:00Z",
-    "version": "1.0.0"
-}
-```
-
----
-
-## Deployment Instructions
-
-### Local Development
 ```bash
-# 1. Environment setup
-python -m venv medbot-env
-source medbot-env/bin/activate  # Windows: medbot-env\Scripts\activate
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Train model (if needed)
-python train_medical_model.py
-
-# 4. Start application
-python app.py
-
-# 5. Access application
-# Open http://localhost:5000
+git clone https://github.com/divi-2005/medibotX.git
+cd medibotX
 ```
 
-### Production Deployment
-1. **Web Server**: Gunicorn or uWSGI
-2. **Reverse Proxy**: Nginx
-3. **Process Management**: Systemd or Supervisor
-4. **Environment**: Python 3.8+
+2. Create a virtual environment:
 
----
+```bash
+python -m venv venv
+```
 
-## Safety and Compliance
+3. Activate the environment:
 
-### Medical Disclaimers
-- Clear non-diagnosis statements
-- Emergency situation detection
-- Professional medical advice recommendations
+**Windows:**
+```bash
+venv\Scripts\activate
+```
 
-### Data Privacy
-- No personal health information storage
-- Local processing where possible
-- Transparent data usage policies
+4. Install dependencies:
 
-### Limitations
-- Educational and informational purpose only
-- Not for emergency medical situations
-- No replacement for professional healthcare
+```bash
+pip install -r requirements.txt
+```
 
----
+5. Run the application:
 
-## Testing Strategy
+```bash
+python app.py
+```
 
-### Unit Tests
-- Model prediction accuracy
-- API endpoint functionality
-- Error handling validation
+6. Open the application in your browser using the local Flask address displayed in the terminal.
 
-### Integration Tests
-- End-to-end chat workflows
-- Mobile responsiveness
-- Cross-browser compatibility
+## Project Documentation
 
-### Performance Tests
-- Response time measurements
-- Concurrent user handling
-- Memory usage monitoring
+Detailed project documentation covers the system architecture, implementation approach, model specifications, API documentation, deployment and safety considerations.
 
----
+## Limitations
+
+- Currently supports English symptom inputs.
+- Predictions are based on the trained machine learning model.
+- Intended only for educational and informational purposes.
+- Not a substitute for professional medical diagnosis or treatment.
+- Not intended for medical emergencies.
 
 ## Future Enhancements
 
-### Short-term (Phase 2)
-1. Multi-language support implementation
-2. Enhanced explanation visualizations
-3. Additional medical conditions
-4. User session management
+- Support for additional languages.
+- Improved model performance and evaluation.
+- Enhanced explainability and visualization.
+- Voice-based interaction.
+- Expanded symptom and condition coverage.
 
-### Medium-term (Phase 3)
-1. Voice interface integration
-2. Advanced NLP capabilities
-3. Medical image analysis
-4. Integration with health APIs
+## Author
 
-### Long-term (Phase 4)
-1. Personalized health recommendations
-2. Medical literature integration
-3. Predictive health analytics
-4. Healthcare provider connectivity
+**Divyalakshmi D**
 
----
+Electronics and Communication Engineering
 
-## Maintenance and Support
+## Disclaimer
 
-### Regular Updates
-- Medical knowledge base updates
-- Security patch applications
-- Performance optimizations
-- Dependency updates
-
-### Monitoring
-- Application performance monitoring
-- Error tracking and reporting
-- Usage analytics
-- System health checks
-
----
-
-## Conclusion
-
-This medical chatbot project demonstrates a complete AI application lifecycle from concept to deployment. The system provides valuable medical information while maintaining appropriate safety measures and transparency through explainable AI features.
-
-The modular architecture allows for continuous improvement and scaling, with clear pathways for adding new features and medical capabilities while maintaining the core principles of safety, accuracy, and user education.
-
----
-
-**Document Version**: 1.0  
-**Last Updated**: 2024-01-01  
-**Project Status**: MVP Complete
-
-
-<img width="1358" height="650" alt="image" src="https://github.com/user-attachments/assets/4fc604da-b208-40a7-8fc5-05aa592e3f52" />
-
+CHECK MEDI is an educational project. Its predictions should not be used as a basis for self-diagnosis, treatment decisions or emergency medical care. Always consult qualified healthcare professionals.
